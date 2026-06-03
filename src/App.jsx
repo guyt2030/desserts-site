@@ -266,18 +266,19 @@ function RecipeCard({ recipe }) {
               )}
             </div>
 
-            {/* Flavour swaps */}
-            <div className="mt-4 bg-[#0a1628] rounded-xl border border-[#1e3a5f] p-4">
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Flavour Swaps & Ideas</h4>
-              <div className="space-y-2">
-                {recipe.swaps.map((swap, i) => (
-                  <div key={i} className="flex gap-2 text-sm">
-                    <span className="text-[#4a90d9] shrink-0">→</span>
-                    <span className="text-slate-300">{swap}</span>
-                  </div>
-                ))}
+            {/* Customise — collapsible */}
+            <CollapsibleSection title="Customise" defaultOpen={false}>
+              <div className="bg-[#0a1628] rounded-xl border border-[#1e3a5f] p-4">
+                <div className="space-y-2">
+                  {recipe.swaps.map((swap, i) => (
+                    <div key={i} className="flex gap-2 text-sm">
+                      <span className="text-[#4a90d9] shrink-0">→</span>
+                      <span className="text-slate-300">{swap}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </CollapsibleSection>
 
           </div>
         )}
