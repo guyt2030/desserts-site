@@ -358,16 +358,13 @@ export default function App() {
 
         <div className="relative max-w-2xl mx-auto px-4 py-10 text-center">
           <div className="inline-block mb-3 px-3 py-1 rounded-full border border-[#4a90d9]/40 bg-[#4a90d9]/10 text-xs text-[#4a90d9] font-semibold tracking-widest uppercase">
-            High Protein · Modular Recipes
+            High Protein · Modular · Customisable
           </div>
           <h1 className="font-black text-3xl sm:text-4xl leading-tight tracking-tight mb-2">
             <span className="text-white">Guy From The Lane's</span>
             <br />
             <span className="text-[#4a90d9]">Dessert Recipes</span>
           </h1>
-          <p className="text-slate-400 text-sm mt-3 max-w-sm mx-auto">
-            Modular &amp; Customisable!
-          </p>
         </div>
       </header>
 
