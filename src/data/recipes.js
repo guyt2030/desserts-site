@@ -94,7 +94,7 @@ export const recipes = [
     ],
     ingredients: [
       { amount: 150, unit: "g", name: "Greek yoghurt (0% fat)" },
-      { amount: 17, unit: "g", name: "soy isolate" },
+      { amount: 20, unit: "g", name: "soy isolate" },
       { amount: 10, unit: "g", name: "peanut butter powder" },
       { amount: 22, unit: "g", name: "raisins" },
     ],
