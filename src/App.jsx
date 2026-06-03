@@ -110,14 +110,22 @@ function EquipmentModal({ recipe, onClose }) {
 }
 
 // ── Recipe card ──────────────────────────────────────────────────────────────
+const BAR_BATCHES = [6, 12, 24, 48];
+
 function RecipeCard({ recipe }) {
   const [expanded, setExpanded] = useState(false);
   const [showMethod, setShowMethod] = useState(false);
   const [showEquipment, setShowEquipment] = useState(false);
   const [multiplier, setMultiplier] = useState(1);
 
+  // Bars: macros/micros always per bar (static). Slider only scales ingredients.
+  const isBars = recipe.id === "protein-bars";
+  const barCount = isBars ? BAR_BATCHES[multiplier - 1] : null;
+  const ingredientMultiplier = isBars ? barCount / 12 : multiplier;
+  const macroMultiplier = isBars ? 1 : multiplier;
+
   const ingredientText = recipe.ingredients
-    .map(i => `${i.unit ? `${(i.amount * multiplier % 1 === 0 ? i.amount * multiplier : (i.amount * multiplier).toFixed(1))}${i.unit} ` : `${Math.round(i.amount * multiplier)} `}${i.name}`)
+    .map(i => `${i.unit ? `${(i.amount * ingredientMultiplier % 1 === 0 ? i.amount * ingredientMultiplier : (i.amount * ingredientMultiplier).toFixed(1))}${i.unit} ` : `${Math.round(i.amount * ingredientMultiplier)} `}${i.name}`)
     .join("\n");
 
   const methodText = recipe.method
@@ -128,7 +136,7 @@ function RecipeCard({ recipe }) {
   const { displayed: methDisplayed } = useTypewriter(methodText, showMethod, 12);
 
   const m = recipe.macros;
-  const maxMacro = Math.max(m.protein * multiplier, m.carbs * multiplier, m.fat * multiplier, m.calories * multiplier / 10);
+  const maxMacro = Math.max(m.protein * macroMultiplier, m.carbs * macroMultiplier, m.fat * macroMultiplier, m.calories * macroMultiplier / 10);
 
   return (
     <>
@@ -165,35 +173,54 @@ function RecipeCard({ recipe }) {
 
             <p className="text-sm text-slate-300 mt-4 mb-5 leading-relaxed">{recipe.description}</p>
 
-            {/* Serving slider */}
+            {/* Serving selector */}
             <div className="mb-5 bg-[#0a1628] rounded-xl p-4 border border-[#1e3a5f]">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-white">Servings</span>
-                <span className="text-sm font-bold text-[#4a90d9]">
-                  {recipe.baseServings > 1 ? `${Math.round(recipe.baseServings * multiplier)} ${recipe.servingLabel}` : `${multiplier}× serving`}
-                </span>
-              </div>
-              <input
-                type="range" min="1" max={recipe.baseServings > 1 ? 4 : 6} step="1"
-                value={recipe.baseServings > 1 ? Math.round(multiplier * recipe.baseServings) : multiplier}
-                onChange={e => { const v = Number(e.target.value); setMultiplier(recipe.baseServings > 1 ? v / recipe.baseServings : v); }}
-                className="w-full accent-[#4a90d9]"
-              />
-              <div className="flex justify-between text-xs text-slate-500 mt-1">
-                {recipe.baseServings > 1
-                  ? Array.from({ length: 4 }, (_, i) => <span key={i}>{(i + 1) * recipe.baseServings}</span>)
-                  : Array.from({ length: 6 }, (_, i) => <span key={i}>{i + 1}×</span>)}
-              </div>
+              {isBars ? (
+                <>
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="text-sm font-semibold text-white">Batch size</span>
+                    <span className="text-xs text-slate-400">Macros always shown per bar</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2">
+                    {BAR_BATCHES.map((n, i) => (
+                      <button
+                        key={n}
+                        onClick={() => setMultiplier(i + 1)}
+                        className={`py-2 rounded-xl text-sm font-semibold transition-all
+                          ${multiplier === i + 1 ? "bg-[#4a90d9] text-white" : "bg-[#1a2f4a] text-slate-300 hover:bg-[#1e3a5f]"}`}
+                      >
+                        {n} bars
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="text-sm font-semibold text-white">Servings</span>
+                    <span className="text-sm font-bold text-[#4a90d9]">{multiplier}× serving</span>
+                  </div>
+                  <input
+                    type="range" min="1" max="6" step="1"
+                    value={multiplier}
+                    onChange={e => setMultiplier(Number(e.target.value))}
+                    className="w-full accent-[#4a90d9]"
+                  />
+                  <div className="flex justify-between text-xs text-slate-500 mt-1">
+                    {Array.from({ length: 6 }, (_, i) => <span key={i}>{i + 1}×</span>)}
+                  </div>
+                </>
+              )}
             </div>
 
             {/* ── Macros — collapsible ── */}
             <CollapsibleSection title="Macros" defaultOpen={true}>
               <div className="grid grid-cols-2 gap-2 mb-4">
                 {[
-                  { label: "Calories", val: Math.round(m.calories * multiplier), unit: "kcal", bg: "bg-[#1a2f4a]" },
-                  { label: "Protein", val: Math.round(m.protein * multiplier), unit: "g", bg: "bg-emerald-900/30" },
-                  { label: "Carbs", val: Math.round(m.carbs * multiplier), unit: "g", bg: "bg-[#1a2f4a]" },
-                  { label: "Fat", val: +(m.fat * multiplier).toFixed(1), unit: "g", bg: "bg-[#1a2f4a]" },
+                  { label: isBars ? "Calories / bar" : "Calories", val: Math.round(m.calories * macroMultiplier), unit: "kcal", bg: "bg-[#1a2f4a]" },
+                  { label: isBars ? "Protein / bar" : "Protein", val: Math.round(m.protein * macroMultiplier), unit: "g", bg: "bg-emerald-900/30" },
+                  { label: "Carbs", val: Math.round(m.carbs * macroMultiplier), unit: "g", bg: "bg-[#1a2f4a]" },
+                  { label: "Fat", val: +(m.fat * macroMultiplier).toFixed(1), unit: "g", bg: "bg-[#1a2f4a]" },
                 ].map(({ label, val, unit, bg }) => (
                   <div key={label} className={`${bg} rounded-xl p-3 text-center border border-white/5`}>
                     <div className="text-xl font-bold text-white">{val}<span className="text-xs font-normal ml-0.5 text-slate-400">{unit}</span></div>
@@ -201,18 +228,18 @@ function RecipeCard({ recipe }) {
                   </div>
                 ))}
               </div>
-              <MacroBar label="Protein" value={m.protein * multiplier} max={maxMacro} color="#10b981" />
-              <MacroBar label="Carbohydrates" value={m.carbs * multiplier} max={maxMacro} color="#4a90d9" />
-              <MacroBar label="Fat" value={m.fat * multiplier} max={maxMacro} color="#f59e0b" />
-              <MacroBar label="Fibre" value={m.fibre * multiplier} max={maxMacro} color="#8b5cf6" />
-              <p className="text-xs text-slate-500 mt-2">Sugars: {+(m.sugar * multiplier).toFixed(1)}g · Saturated: {+(m.saturated * multiplier).toFixed(1)}g</p>
+              <MacroBar label="Protein" value={m.protein * macroMultiplier} max={maxMacro} color="#10b981" />
+              <MacroBar label="Carbohydrates" value={m.carbs * macroMultiplier} max={maxMacro} color="#4a90d9" />
+              <MacroBar label="Fat" value={m.fat * macroMultiplier} max={maxMacro} color="#f59e0b" />
+              <MacroBar label="Fibre" value={m.fibre * macroMultiplier} max={maxMacro} color="#8b5cf6" />
+              <p className="text-xs text-slate-500 mt-2">Sugars: {+(m.sugar * macroMultiplier).toFixed(1)}g · Saturated: {+(m.saturated * macroMultiplier).toFixed(1)}g</p>
             </CollapsibleSection>
 
             {/* ── Micros — collapsible ── */}
             <CollapsibleSection title="Key Micronutrients" defaultOpen={false} badge="% of daily reference intake">
               <div className="bg-[#0a1628] rounded-xl border border-[#1e3a5f] px-4 py-2">
                 {recipe.micros.map((micro, i) => (
-                  <MicroRow key={i} {...micro} multiplier={multiplier} />
+                  <MicroRow key={i} {...micro} multiplier={macroMultiplier} />
                 ))}
               </div>
               <div className="flex gap-4 mt-2 text-xs text-slate-500">
@@ -250,7 +277,7 @@ function RecipeCard({ recipe }) {
               {!showMethod ? (
                 <div>
                   <h4 className="text-xs font-semibold text-[#4a90d9] uppercase tracking-widest mb-3">
-                    Ingredients {recipe.baseServings > 1 ? `(${Math.round(recipe.baseServings * multiplier)} bars)` : `(${multiplier}× serving)`}
+                    Ingredients {isBars ? `(${barCount} bars)` : `(${multiplier}× serving)`}
                   </h4>
                   <pre className="text-sm text-slate-200 font-mono whitespace-pre-wrap leading-relaxed">
                     {ingDisplayed}{!ingDone && <span className="animate-pulse text-[#4a90d9]">▋</span>}
