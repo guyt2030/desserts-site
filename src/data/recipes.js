@@ -78,7 +78,7 @@ export const recipes = [
     tagline: "Cold. Creamy. Freezes into a weapon.",
     description: "Greek yoghurt base with soy isolate and peanut butter powder. Serve cold or freeze it solid for a protein ice cream. Takes 2 minutes.",
     macros: {
-      calories: 235, protein: 38, carbs: 24, fat: 1, fibre: 1, sugar: 18, saturated: 0.1,
+      calories: 235, protein: 41, carbs: 24, fat: 1, fibre: 1, sugar: 18, saturated: 0.1,
     },
     micros: [
       { name: "Iodine", value: 55, unit: "mcg", pct: 37, source: "Greek yoghurt" },
